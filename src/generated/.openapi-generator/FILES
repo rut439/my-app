@@ -1,0 +1,15 @@
+.openapi-generator-ignore
+apis/AccountsApi.ts
+apis/index.ts
+docs/Account.md
+docs/AccountSearchRequest.md
+docs/AccountSearchResponse.md
+docs/AccountsApi.md
+docs/ErrorResponse.md
+index.ts
+models/Account.ts
+models/AccountSearchRequest.ts
+models/AccountSearchResponse.ts
+models/ErrorResponse.ts
+models/index.ts
+runtime.ts

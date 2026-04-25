@@ -1,0 +1,158 @@
+openapi: 3.0.3
+info:
+  title: 口座検索 API
+  description: |
+    部店コードおよび口座番号を条件として口座情報を検索するREST API。
+    各条件は省略可能で、指定した条件すべてに一致するデータをAND検索で返す。
+    文字列条件は部分一致（LIKE検索）で評価する。
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: ローカル開発環境 (Spring Boot)
+
+tags:
+  - name: accounts
+    description: 口座情報に関する操作
+
+paths:
+  /api/accounts/search:
+    post:
+      tags:
+        - accounts
+      summary: 口座検索
+      description: |
+        部店コード・口座番号をAND条件で口座情報を検索する。
+        各条件は省略可能。省略した条件は検索条件から除外される。
+        文字列条件は部分一致（前方・中間・後方）で評価する。
+      operationId: searchAccounts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountSearchRequest'
+            examples:
+              部店コードのみ指定:
+                value:
+                  branchCode: "001"
+              口座番号のみ指定:
+                value:
+                  accountNo: "1234"
+              両方指定:
+                value:
+                  branchCode: "001"
+                  accountNo: "234"
+              条件なし（全件取得）:
+                value: {}
+      responses:
+        '200':
+          description: 検索成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountSearchResponse'
+              examples:
+                検索結果あり:
+                  value:
+                    totalCount: 2
+                    accounts:
+                      - branchCode: "001"
+                        branchName: "東京支店"
+                        accountNo: "1234567"
+                      - branchCode: "001"
+                        branchName: "東京支店"
+                        accountNo: "2345678"
+                検索結果なし:
+                  value:
+                    totalCount: 0
+                    accounts: []
+        '400':
+          description: リクエスト不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: "INVALID_REQUEST"
+                message: "リクエストの形式が正しくありません。"
+        '500':
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: "INTERNAL_SERVER_ERROR"
+                message: "サーバー内部でエラーが発生しました。"
+
+components:
+  schemas:
+    AccountSearchRequest:
+      type: object
+      description: 口座検索リクエスト
+      properties:
+        branchCode:
+          type: string
+          description: 部店コード（部分一致）。省略時は条件から除外。
+          example: "001"
+          maxLength: 10
+        accountNo:
+          type: string
+          description: 口座番号（部分一致）。省略時は条件から除外。
+          example: "1234567"
+          maxLength: 20
+
+    AccountSearchResponse:
+      type: object
+      description: 口座検索レスポンス
+      required:
+        - totalCount
+        - accounts
+      properties:
+        totalCount:
+          type: integer
+          description: 検索にヒットした件数
+          example: 2
+        accounts:
+          type: array
+          description: 検索結果の口座一覧
+          items:
+            $ref: '#/components/schemas/Account'
+
+    Account:
+      type: object
+      description: 口座情報
+      required:
+        - branchCode
+        - branchName
+        - accountNo
+      properties:
+        branchCode:
+          type: string
+          description: 部店コード
+          example: "001"
+        branchName:
+          type: string
+          description: 部店名
+          example: "東京支店"
+        accountNo:
+          type: string
+          description: 口座番号
+          example: "1234567"
+
+    ErrorResponse:
+      type: object
+      description: エラーレスポンス
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: エラーコード
+          example: "INVALID_REQUEST"
+        message:
+          type: string
+          description: エラーメッセージ
+          example: "リクエストの形式が正しくありません。"
