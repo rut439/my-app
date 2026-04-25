@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 
 interface Props {
   onSearch: (branchCode: string, accountNo: string) => void;
@@ -8,7 +8,7 @@ export default function SearchForm({ onSearch }: Props) {
   const [branchCode, setBranchCode] = useState('');
   const [accountNo, setAccountNo] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     onSearch(branchCode.trim(), accountNo.trim());
   };

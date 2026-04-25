@@ -1,4 +1,5 @@
 import type { Account } from '../types';
+import type { CSSProperties } from 'react';
 
 interface Props {
   results: Account[] | null;
@@ -33,13 +34,13 @@ export default function ResultTable({ results }: Props) {
   );
 }
 
-const thStyle: React.CSSProperties = {
+const thStyle: CSSProperties = {
   padding: '10px 12px',
   textAlign: 'left',
   borderBottom: '2px solid #ccc',
 };
 
-const tdStyle: React.CSSProperties = {
+const tdStyle: CSSProperties = {
   padding: '10px 12px',
   borderBottom: '1px solid #eee',
 };
